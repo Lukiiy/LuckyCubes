@@ -24,7 +24,7 @@ public class MiniMe implements Consequence {
 
     @Override
     public void effect(ConsequenceContext context) {
-        context.world().spawn(context.location(), ArmorStand.class, a -> {
+        context.world().spawn(context.location().add(0, -.5, 0), ArmorStand.class, a -> {
             a.setArms(true);
             a.setSmall(true);
             a.setBasePlate(false);

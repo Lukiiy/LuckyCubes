@@ -1,0 +1,14 @@
+# The block used as the base for the Lucky Blocks
+baseMaterial: "minecraft:gold_block"
+
+# The overlay item model for the Lucky Block. Can be empty.
+overlay: ""
+
+# A list of consequences that won't be triggerable. Ex.: [ "furiousMobs", "holeTrap" ]
+disabledConsequenses: []
+
+recipes: [
+  luckycube: [ "gold_ingot", "gold_ingot", "gold_ingot",
+               "gold_ingot", "dispenser", "gold_ingot",
+               "gold_ingot", "gold_ingot", "gold_ingot" ]
+]

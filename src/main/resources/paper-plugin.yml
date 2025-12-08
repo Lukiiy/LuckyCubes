@@ -6,3 +6,4 @@ load: STARTUP
 authors: [ Lukiiy ]
 description: Lukiiy's plugin version of Lucky Blocks
 bootstrapper: me.lukiiy.luckyCubes.Boot
+folia-supported: true

@@ -33,9 +33,14 @@ public class Horses implements Consequence {
     public void effect(ConsequenceContext context) {
         context.world().playSound(context.location(), Sound.ENTITY_HORSE_AMBIENT, 1, 1);
 
-        Consequence.getCircleEdge(context.location(), 4).stream().filter(loc -> {
+        Consequence.getCircleEdge(context.location(), 3).stream().filter(loc -> {
             Block b = loc.getBlock();
+
             return b.isPassable();
-        }).forEach(loc -> context.world().spawnEntity(loc, HORSE_TYPES.get(random.nextInt(HORSE_TYPES.size()))));
+        }).forEach(loc -> {
+            if (random.nextBoolean()) return;
+
+            context.world().spawnEntity(loc, HORSE_TYPES.get(random.nextInt(HORSE_TYPES.size())));
+        });
     }
 }

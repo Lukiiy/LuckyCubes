@@ -19,10 +19,14 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class Cmd {
+    private static final SimpleCommandExceptionType NOT_PLAYER = new SimpleCommandExceptionType(MessageComponentSerializer.message().serialize(Component.text("Only in-game players can use this command.").color(NamedTextColor.RED)));
+
     public static LiteralCommandNode<CommandSourceStack> register() {
         var main = Commands.literal("luckycubes").requires(it -> it.getSender().hasPermission("luckycubes.cmd"));
 
@@ -30,7 +34,9 @@ public class Cmd {
         main.then(Commands.literal("reload")
                 .executes(it -> {
                     LuckyCubes.getInstance().reloadConfig();
+                    LuckyCubes.getInstance().reloadItems();
                     it.getSource().getSender().sendMessage(Component.text("LuckyCubes Reload complete!").color(NamedTextColor.GREEN));
+
                     return Command.SINGLE_SUCCESS;
                 })
         );
@@ -51,12 +57,42 @@ public class Cmd {
                 .then(Commands.argument("consequence", new ConsequenceArgument())
                         .executes(it -> {
                             CommandSender sender = it.getSource().getSender();
-                            if (!(sender instanceof Player p)) throw new SimpleCommandExceptionType(MessageComponentSerializer.message().serialize(Component.text("Only in-game players can use this command.").color(NamedTextColor.RED))).create();
+                            if (!(sender instanceof Player p)) throw NOT_PLAYER.create();
 
                             Consequence consequence = it.getArgument("consequence", Consequence.class);
 
                             Location loc = p.getLocation().toCenterLocation();
                             consequence.effect(new ConsequenceContext(loc, loc.getBlock(), p, ConsequenceContext.TriggerReason.COMMAND));
+                            return Command.SINGLE_SUCCESS;
+                        })
+                )
+        );
+
+        main.then(Commands.literal("give")
+                .then(Commands.argument("item", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            String remaining = builder.getRemaining().toLowerCase();
+
+                            for (String item : List.of("luckycube")) if (item.toLowerCase().startsWith(remaining)) builder.suggest(item);
+                            return builder.buildFuture();
+                        })
+                        .executes(it -> {
+                            CommandSender sender = it.getSource().getSender();
+                            if (!(sender instanceof Player p)) throw NOT_PLAYER.create();
+
+                            String item = it.getArgument("item", String.class);
+
+                            if (item.equalsIgnoreCase("luckycube")) {
+                                ItemStack cube = LuckyCubes.getInstance().getCube();
+
+                                cube.setAmount(cube.getMaxStackSize());
+                                p.getInventory().addItem(cube);
+                                sender.sendMessage(Component.text("Given ").append(cube.displayName()).append(Component.text(" " + cube.getAmount() + "x!")).color(NamedTextColor.YELLOW));
+
+                                return Command.SINGLE_SUCCESS;
+                            }
+
+                            sender.sendMessage(Component.text("Item not found!").color(NamedTextColor.RED));
                             return Command.SINGLE_SUCCESS;
                         })
                 )

@@ -9,12 +9,12 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Zombie;
 
-public class BigZombie implements Consequence {
+public class GiantEncounter implements Consequence {
     private final NamespacedKey key = new NamespacedKey(LuckyCubes.getInstance(), "giant");
 
     @Override
     public String id() {
-        return "bigZombie";
+        return "giantEncounter";
     }
 
     @Override

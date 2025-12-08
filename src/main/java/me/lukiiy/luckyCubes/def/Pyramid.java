@@ -38,7 +38,8 @@ public class Pyramid implements Consequence {
         int height = size.getBlockY();
         int depth = size.getBlockZ();
 
-        Location origin = context.location().add((double) -width / 2, -1, (double) -depth / 2);
+        Location loc = context.player() == null ? context.location() : context.player().getLocation();
+        Location origin = loc.add((double) -width / 2, -1, (double) -depth / 2);
 
         structure.place(origin, false, StructureRotation.NONE, Mirror.NONE, 0, 1, random);
 
